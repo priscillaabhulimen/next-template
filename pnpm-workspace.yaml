@@ -1,0 +1,14 @@
+packages:
+  - .
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude: []
+blockExoticSubdeps: true
+allowBuilds:
+  esbuild: true
+  '@tailwindcss/oxide': true
+  sharp: true
+onlyBuiltDependencies:
+  - esbuild
+  - msw
+  - sharp
+  - unrs-resolver

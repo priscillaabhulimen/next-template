@@ -1,0 +1,140 @@
+{
+  /**
+   * tsconfig.json — Next.js 2026 / TypeScript 5.9
+   *
+   * Philosophy: enable EVERY type-safety option that doesn't conflict with
+   * Next.js/bundler requirements. Each option is documented with the rationale
+   * for including (or consciously excluding) it.
+   *
+   * Reference: https://www.typescriptlang.org/tsconfig
+   */
+  "compilerOptions": {
+    // ── Language & Environment ─────────────────────────────────────────────
+    "target": "ES2022",
+    // ES2022: needed for top-level await, class static blocks, Array.at().
+    // Don't use ESNext — it can cause emit surprises as the spec evolves.
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "ES2022"
+    ],
+    // dom + dom.iterable: React + browser APIs.
+    // ES2022: matches the target; avoids pulling in unstable ESNext lib types.
+    "jsx": "react-jsx",
+    // Next.js/Turbopack handles JSX transform — don't let tsc touch it.
+    "useDefineForClassFields": true,
+    // Aligns class-field semantics with the ES2022 spec (define, not assign).
+    // Required for correct behaviour with decorators and modern bundlers.
+    // ── Modules ───────────────────────────────────────────────────────────
+    "module": "ESNext",
+    // Next.js (bundler mode) expects ESM output. ESNext preserves import/export
+    // as-is for Turbopack to tree-shake optimally.
+    "moduleResolution": "bundler",
+    // Turbopack/webpack resolution rules: allows extensionless imports,
+    // package.json "exports" field, and self-referencing package names.
+    "moduleDetection": "force",
+    // Treat EVERY file as a module even without import/export statements.
+    // Prevents accidental global-scope pollution and aids tree-shaking.
+    "resolveJsonModule": true,
+    // Allow importing .json files with full type inference.
+    "noUncheckedSideEffectImports": true,
+    // NEW in TS 5.6 — errors on `import "./foo"` if the file doesn't exist.
+    // Catches typos in CSS/polyfill imports at compile time.
+    // ── Emit ──────────────────────────────────────────────────────────────
+    "noEmit": true,
+    // Next.js/Turbopack emits files — tsc is type-check only.
+    "incremental": true,
+    // Cache tsc results in .tsbuildinfo. Speeds up `type-check` script by 2-4×.
+    // ── Strict Mode (the full family) ─────────────────────────────────────
+    "strict": true,
+    // Umbrella flag — enables ALL of the following as a group:
+    //   alwaysStrict, strictNullChecks, strictBindCallApply,
+    //   strictFunctionTypes, strictPropertyInitialization,
+    //   noImplicitAny, noImplicitThis, useUnknownInCatchVariables,
+    //   strictBuiltinIteratorReturn (new in 5.9)
+    // ── Extra Strictness (NOT included in `strict: true`) ─────────────────
+    "noUncheckedIndexedAccess": true,
+    // `arr[0]` returns `T | undefined`, not `T`.
+    // Eliminates the #1 source of subtle array/object access bugs.
+    // Impact: you'll write `arr[0]?.foo` instead of `arr[0].foo` — worth it.
+    "exactOptionalPropertyTypes": true,
+    // `{ foo?: string }` means the key is ABSENT or a string.
+    // Without this, `{ foo: undefined }` would also satisfy it — wrong.
+    "noImplicitOverride": true,
+    // Subclass methods that override a base must use the `override` keyword.
+    // Prevents silent breakage when a base class method is renamed/removed.
+    "noImplicitReturns": true,
+    // Every code path in a function that declares a return type must return.
+    // Catches forgotten `return` in complex if/switch branches.
+    "noFallthroughCasesInSwitch": true,
+    // Errors on non-empty `case` blocks that fall through without a `break`.
+    "noUnusedLocals": true,
+    // Error on declared-but-never-read local variables.
+    // Prefix with `_` to intentionally suppress: `const _unused = ...`
+    "noUnusedParameters": true,
+    // Error on declared-but-never-used function parameters.
+    // Prefix with `_` to suppress: `function fn(_ctx: Context) { ... }`
+    "noPropertyAccessFromIndexSignature": true,
+    // Forces bracket notation for index-signature types:
+    //   type Map = { [key: string]: string }
+    //   map.foo  ← TS error; must use map["foo"] instead
+    // Makes it visually clear when you're doing a dynamic lookup.
+    "allowUnreachableCode": false,
+    // Error on code after `return`, `throw`, or `break` — dead code.
+    "allowUnusedLabels": false,
+    // Error on JavaScript labels (e.g. `loop:`) that are never used.
+    // ── Interop Constraints ───────────────────────────────────────────────
+    "verbatimModuleSyntax": true,
+    // `import type` / `export type` must be used for type-only imports.
+    // Prevents bundlers from accidentally keeping type-only imports at runtime.
+    // Replaces the deprecated `importsNotUsedAsValues`.
+    "isolatedModules": true,
+    // Each file must be independently transpileable (required by Turbopack).
+    // Bans `const enum` and `namespace` merging across files.
+    "erasableSyntaxOnly": true,
+    // NEW in TS 5.8 — only allow syntax that can be type-erased without
+    // semantic changes. Required for Node 23+ --experimental-strip-types
+    // compatibility and future-proofing against native TS execution.
+    // Bans: `const enum`, legacy `namespace`, parameter decorators.
+    "esModuleInterop": true,
+    // Allows `import React from "react"` instead of `import * as React`.
+    // Required by most modern npm packages.
+    "allowSyntheticDefaultImports": true,
+    // Implied by esModuleInterop — kept explicit for clarity.
+    "forceConsistentCasingInFileNames": true,
+    // Errors on `import "./Foo"` when the file is `./foo.ts`.
+    // Critical on case-insensitive macOS/Windows dev machines targeting
+    // case-sensitive Linux production servers.
+    // ── Next.js Plugin ────────────────────────────────────────────────────
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    // Enables Next.js-aware IntelliSense (Server/Client Component warnings,
+    // typed Route hints, metadata type checking).
+
+    // ── Path Aliases ──────────────────────────────────────────────────────────
+    // baseUrl is deprecated in TS 5.9+ but still required by Next.js's resolver
+    // for paths to work. Silence the warning until Next.js updates its resolver.
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
+    "allowJs": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

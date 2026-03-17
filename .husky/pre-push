@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Full type-check before pushing — catches errors that lint-staged misses
+# (e.g. cross-file type errors, broken imports in untouched files)
+echo "Running type-check before push…"
+pnpm type-check
